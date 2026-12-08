@@ -6,6 +6,9 @@ import { GeminiAPIError } from '../utils/errors.js'
 
 const MAX_INLINE_REQUEST_BYTES = 20_000_000
 
+/** `v1` rejects `imageConfig.background`, and prompt enhancement is verified only on `v1beta`. */
+export const GEMINI_API_VERSION = 'v1beta'
+
 export function buildGeminiContents(prompt: string, images: ReferenceImage[] = []): Content[] {
   return [
     {

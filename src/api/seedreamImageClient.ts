@@ -61,7 +61,12 @@ const SEEDREAM_ROUTES = {
 
 type ProviderCapabilityInput = Pick<
   ImageApiParams,
-  'inputImages' | 'aspectRatio' | 'imageSize' | 'useGoogleSearch' | 'quality'
+  | 'inputImages'
+  | 'aspectRatio'
+  | 'imageSize'
+  | 'useGoogleSearch'
+  | 'transparentBackground'
+  | 'quality'
 >
 
 type SeedreamRoute = (typeof SEEDREAM_ROUTES)[ImageQuality]
@@ -150,6 +155,9 @@ function resolveCapabilities(
 ): Result<ResolvedCapabilities, ImageAPIError> {
   if (input.useGoogleSearch === true) {
     return capabilityError('Google Search is not supported by the Seedream image provider')
+  }
+  if (input.transparentBackground === true) {
+    return capabilityError('Transparent background is not supported by the Seedream image provider')
   }
 
   const quality = input.quality ?? defaultQuality

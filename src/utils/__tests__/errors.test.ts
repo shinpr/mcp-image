@@ -3,13 +3,12 @@ import { FileOperationError, GeminiAPIError, SecurityError } from '../errors'
 
 describe('GeminiAPIError', () => {
   describe('suggestion getter', () => {
-    it('should reference both models when message contains model/access/permission keywords', () => {
+    it('should reference the image model when message contains model/access/permission keywords', () => {
       const error = new GeminiAPIError('Model not found or access denied')
 
       const suggestion = error.suggestion
 
-      expect(suggestion).toContain('gemini-nano-banana-2.1')
-      expect(suggestion).toContain('gemini-3-pro-image')
+      expect(suggestion).toContain('gemini-nano-banana-3')
     })
 
     it('should use custom suggestion when provided', () => {

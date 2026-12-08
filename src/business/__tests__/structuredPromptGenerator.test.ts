@@ -245,5 +245,17 @@ describe('StructuredPromptGenerator', () => {
         expect.any(Object)
       )
     })
+
+    it('should not mention a transparent background when it is not requested', async () => {
+      const generator = createGenerator()
+      vi.mocked(mockGeminiTextClient.generateText).mockResolvedValue(Ok('Enhanced prompt'))
+
+      await generator.generateStructuredPrompt('A banana')
+
+      expect(mockGeminiTextClient.generateText).toHaveBeenCalledWith(
+        expect.not.stringContaining('transparent background'),
+        expect.any(Object)
+      )
+    })
   })
 })

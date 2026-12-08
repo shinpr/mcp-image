@@ -142,6 +142,7 @@ export interface StructuredPromptOptions {
   purpose?: string
   /** Limits completion material to one kind of image; all kinds are offered when omitted. */
   category?: ImageCategory
+  transparentBackground?: boolean
   signal?: AbortSignal
 }
 
@@ -173,7 +174,13 @@ function buildRequest(
     features,
     purpose,
     category,
-  }: { features: FeatureFlags; purpose?: string | undefined; category?: ImageCategory | undefined }
+    transparentBackground,
+  }: {
+    features: FeatureFlags
+    purpose?: string | undefined
+    category?: ImageCategory | undefined
+    transparentBackground?: boolean | undefined
+  }
 ): string {
   const featureLines = FEATURE_GUIDANCE.filter(([feature]) => features[feature]).map(
     ([, guidance]) => `- ${guidance}`
@@ -183,6 +190,9 @@ function buildRequest(
     `Request:\n"""\n${userPrompt}\n"""`,
     ...(category ? [`Kind of image the user asks for: ${CATEGORY_MATERIAL[category].kind}`] : []),
     ...(purpose ? [`Intended use: ${purpose}`] : []),
+    ...(transparentBackground
+      ? ['The image has a transparent background, so describe only the subject.']
+      : []),
     ...(featureLines.length > 0 ? [`Also reflect:\n${featureLines.join('\n')}`] : []),
   ].join('\n\n')
 }
@@ -197,7 +207,14 @@ export class StructuredPromptGeneratorImpl implements StructuredPromptGenerator 
     userPrompt: string,
     options: StructuredPromptOptions = {}
   ): Promise<Result<string, Error>> {
-    const { features = {}, inputImages = [], purpose, category, signal } = options
+    const {
+      features = {},
+      inputImages = [],
+      purpose,
+      category,
+      transparentBackground,
+      signal,
+    } = options
     try {
       if (!userPrompt || userPrompt.trim().length === 0) {
         return Err(new GeminiAPIError('User prompt cannot be empty'))
@@ -211,7 +228,7 @@ export class StructuredPromptGeneratorImpl implements StructuredPromptGenerator 
         ...(inputImages.length > 0 && { inputImages }),
       }
       const result = await this.textClient.generateText(
-        buildRequest(userPrompt, { features, purpose, category }),
+        buildRequest(userPrompt, { features, purpose, category, transparentBackground }),
         config
       )
 

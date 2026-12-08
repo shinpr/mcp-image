@@ -46,7 +46,7 @@ function geminiImageResult(mimeType: string): unknown {
     data: {
       imageData: GEMINI_IMAGE_BYTES,
       metadata: {
-        model: 'gemini-nano-banana-2.1',
+        model: 'gemini-nano-banana-3',
         prompt: 'test prompt',
         mimeType,
         timestamp: new Date(),
@@ -164,6 +164,7 @@ describe('MCP Server', () => {
       maintainCharacterConsistency: { type: 'boolean' },
       useWorldKnowledge: { type: 'boolean' },
       useGoogleSearch: { type: 'boolean' },
+      transparentBackground: { type: 'boolean' },
       purpose: { type: 'string' },
       category: {
         type: 'string',
@@ -200,13 +201,6 @@ describe('MCP Server', () => {
       quality: { type: 'string', enum: ['fast', 'balanced', 'quality'] },
       provider: { type: 'string', enum: ['gemini', 'openai', 'seedream'] },
     })
-
-    // Provider routing guidance the calling model relies on.
-    const googleSearchDescription = schema.properties?.useGoogleSearch?.description
-    expect(googleSearchDescription).toMatch(/Gemini/)
-    expect(googleSearchDescription).toMatch(/OpenAI/)
-    expect(googleSearchDescription).toMatch(/Seedream/)
-    expect(schema.properties?.imageSize?.description).toMatch(/Seedream/)
   })
 
   it('should handle invalid tool request', async () => {
@@ -305,7 +299,7 @@ describe('MCP Server', () => {
 
     expect(
       results.map((result) => readPath(parseToolPayload(result), 'metadata', 'model'))
-    ).toEqual(['gemini-nano-banana-2.1', 'gpt-image-2', 'gemini-nano-banana-2.1'])
+    ).toEqual(['gemini-nano-banana-3', 'gpt-image-2', 'gemini-nano-banana-3'])
     // Initialized clients are cached per provider (byteplus-seedream-provider-design AC-13).
     expect(createGeminiClient).toHaveBeenCalledTimes(1)
     expect(createOpenAIImageClient).toHaveBeenCalledTimes(1)

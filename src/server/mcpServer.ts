@@ -92,6 +92,9 @@ function buildImageOptions(
     ...(params.aspectRatio && { aspectRatio: params.aspectRatio }),
     ...(params.imageSize && { imageSize: params.imageSize }),
     ...(params.useGoogleSearch !== undefined && { useGoogleSearch: params.useGoogleSearch }),
+    ...(params.transparentBackground !== undefined && {
+      transparentBackground: params.transparentBackground,
+    }),
     ...(preferredOutputFormat && { preferredOutputFormat }),
     ...(params.quality !== undefined && { quality: params.quality }),
   } satisfies ImageOptions
@@ -171,7 +174,7 @@ export class MCPServerImpl {
               fileName: {
                 type: 'string' as const,
                 description:
-                  'Use .png, .jpg, or .jpeg to request that output format from OpenAI or Seedream. Other or absent suffixes use the provider default; the saved filename is corrected to the actual image extension.',
+                  'Use .png, .jpg, or .jpeg to request that output format. The saved filename takes the extension of the image actually generated.',
               },
               inputImagePaths: {
                 type: 'array' as const,
@@ -179,7 +182,7 @@ export class MCPServerImpl {
                 minItems: 1,
                 maxItems: MAX_INPUT_IMAGES.openai,
                 description:
-                  'Absolute paths to reference images in prompt order. Use a one-element array for one image. Limits: Gemini 14, OpenAI 16, Seedream 10. Omit for text-only generation.',
+                  'Absolute paths to reference images in prompt order. Use a one-element array for one image. Omit for text-only generation.',
               },
               blendImages: {
                 type: 'boolean' as const,
@@ -199,18 +202,23 @@ export class MCPServerImpl {
               useGoogleSearch: {
                 type: 'boolean' as const,
                 description:
-                  'Enable when using Gemini and the image requires current or time-sensitive web information. With OpenAI or Seedream, omit this option or set it to false.',
+                  'Enable when the image requires current or time-sensitive web information.',
+              },
+              transparentBackground: {
+                type: 'boolean' as const,
+                description:
+                  'Enable when the user wants a transparent background. The output is PNG, so give fileName a .png extension or none.',
               },
               aspectRatio: {
                 type: 'string' as const,
                 description:
-                  'Set the requested output aspect ratio. Omit to use the provider default. OpenAI does not support 1:4, 1:8, 4:1, or 8:1.',
+                  'Set the requested output aspect ratio. Omit to use the provider default.',
                 enum: [...ASPECT_RATIO_VALUES],
               },
               imageSize: {
                 type: 'string' as const,
                 description:
-                  "Set the requested output size to 1K, 2K, or 4K. Omit to use the selected provider and quality preset's default. With Seedream, use 1K or 2K.",
+                  'Set the requested output size to 1K, 2K, or 4K. Omit to use the default size.',
                 enum: [...IMAGE_SIZE_VALUES],
               },
               purpose: {
@@ -309,6 +317,9 @@ export class MCPServerImpl {
       features: buildFeatureFlags(params),
       ...(context.inputImages.length > 0 && { inputImages: context.inputImages }),
       ...(params.purpose !== undefined && { purpose: params.purpose }),
+      ...(params.transparentBackground !== undefined && {
+        transparentBackground: params.transparentBackground,
+      }),
       ...(params.category !== undefined && { category: params.category }),
       ...(context.signal !== undefined && { signal: context.signal }),
     })

@@ -4,3 +4,5 @@ allowBuilds:
 
 minimumReleaseAge: 10080 # minutes
 minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - '@google/genai@3.8.0'

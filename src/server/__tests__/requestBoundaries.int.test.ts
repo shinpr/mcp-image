@@ -335,6 +335,22 @@ describe('request and output boundaries', () => {
     expect(textRequest).not.toContain('Photography:')
   })
 
+  it('tells Gemini prompt enhancement to describe only the subject for a transparent background', async () => {
+    vi.stubEnv('SKIP_PROMPT_ENHANCEMENT', 'false')
+    const apiCalls = serveProvider('gemini', textResponse)
+
+    const result = await client.callTool({
+      name: 'generate_image',
+      arguments: { provider: 'gemini', prompt: 'a banana', transparentBackground: true },
+    })
+
+    expect(result.isError).toBe(false)
+    const textRequest = JSON.stringify(serializedBody(expectDefined(apiCalls()[0], 'text request')))
+    expect(textRequest).toContain(
+      'The image has a transparent background, so describe only the subject.'
+    )
+  })
+
   it.each([
     {
       condition: 'enhancement succeeds',
@@ -454,6 +470,36 @@ describe('request and output boundaries', () => {
       expect(result.isError).toBe(true)
       expect(fetchMock).not.toHaveBeenCalled()
       expect(await readdir(outputDir)).toEqual([])
+    }
+  )
+
+  it.each([
+    {
+      provider: 'gemini',
+      endpoint: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      backgroundPath: ['generationConfig', 'imageConfig', 'background'],
+      background: 'TRANSPARENT',
+    },
+    {
+      provider: 'openai',
+      endpoint: '/images/generations',
+      backgroundPath: ['background'],
+      background: 'transparent',
+    },
+  ] as const)(
+    'sends a transparent background request through the $provider image transport',
+    async ({ provider, endpoint, backgroundPath, background }) => {
+      const apiCalls = serveProvider(provider)
+
+      const result = await client.callTool({
+        name: 'generate_image',
+        arguments: { provider, prompt: 'an apple icon', transparentBackground: true },
+      })
+
+      expect(result.isError).toBe(false)
+      const call = expectDefined(apiCalls()[0], 'image request')
+      expect(String(call[0])).toContain(endpoint)
+      expect(readPath(serializedBody(call), ...backgroundPath)).toBe(background)
     }
   )
 

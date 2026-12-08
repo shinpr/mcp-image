@@ -201,6 +201,7 @@ Your MCP client calls this tool for you. Open the reference when you need to che
 | `maintainCharacterConsistency` | boolean | No | Keep a character's appearance consistent across images |
 | `useWorldKnowledge` | boolean | No | Add context for historical figures, landmarks, and factual scenes |
 | `useGoogleSearch` | boolean | No | Gemini only. Use Google Search grounding for current information |
+| `transparentBackground` | boolean | No | Gemini and OpenAI only. Generate a PNG with a transparent background |
 | `purpose` | string | No | Intended use, such as `cookbook cover` or `social media post` |
 | `category` | string | No | Kind of image: `photo`, `illustration`, `asset`, `ui-screen`, `graphic-design`, `diagram`, or `pattern-texture`. Your assistant sets it when the kind is clear |
 

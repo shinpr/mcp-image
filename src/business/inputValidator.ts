@@ -170,6 +170,10 @@ const OPTIONAL_BOOLEAN_FIELDS = [
     suggestion:
       'Use true or false for useGoogleSearch parameter to enable/disable Google Search grounding',
   },
+  {
+    name: 'transparentBackground',
+    suggestion: 'Use true or false for transparentBackground parameter',
+  },
 ] as const
 
 function checkOptionalStringFields(
