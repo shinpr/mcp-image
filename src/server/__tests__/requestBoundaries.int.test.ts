@@ -457,6 +457,36 @@ describe('request and output boundaries', () => {
     }
   )
 
+  it.each([
+    {
+      provider: 'gemini',
+      endpoint: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      backgroundPath: ['generationConfig', 'imageConfig', 'background'],
+      background: 'TRANSPARENT',
+    },
+    {
+      provider: 'openai',
+      endpoint: '/images/generations',
+      backgroundPath: ['background'],
+      background: 'transparent',
+    },
+  ] as const)(
+    'sends a transparent background request through the $provider image transport',
+    async ({ provider, endpoint, backgroundPath, background }) => {
+      const apiCalls = serveProvider(provider)
+
+      const result = await client.callTool({
+        name: 'generate_image',
+        arguments: { provider, prompt: 'an apple icon', transparentBackground: true },
+      })
+
+      expect(result.isError).toBe(false)
+      const call = expectDefined(apiCalls()[0], 'image request')
+      expect(String(call[0])).toContain(endpoint)
+      expect(readPath(serializedBody(call), ...backgroundPath)).toBe(background)
+    }
+  )
+
   it('does not save a Gemini response that decodes to an empty buffer', async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse({

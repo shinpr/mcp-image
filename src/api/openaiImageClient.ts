@@ -93,13 +93,29 @@ const OPENAI_IMAGE_MODELS = {
 } as const
 
 export function validateOpenAIOptions(
-  params: Pick<ImageApiParams, 'inputImages' | 'useGoogleSearch' | 'aspectRatio'>
+  params: Pick<
+    ImageApiParams,
+    | 'inputImages'
+    | 'useGoogleSearch'
+    | 'aspectRatio'
+    | 'transparentBackground'
+    | 'preferredOutputFormat'
+  >
 ): Result<true, ImageAPIError> {
   if (params.useGoogleSearch) {
     return Err(
       new ImageAPIError(
         'useGoogleSearch is not supported by the OpenAI image provider',
         'Disable useGoogleSearch or use IMAGE_PROVIDER=gemini for Google Search grounding'
+      )
+    )
+  }
+
+  if (params.transparentBackground && params.preferredOutputFormat === 'jpeg') {
+    return Err(
+      new ImageAPIError(
+        'Transparent background is not supported for JPEG output',
+        'Use a .png fileName or omit the extension'
       )
     )
   }
@@ -152,6 +168,7 @@ class OpenAIImageClientImpl implements ImageClient {
         output_format: outputFormat,
         quality,
         size,
+        ...(params.transparentBackground && { background: 'transparent' }),
       }
       const images: OpenAIImagesApi = this.client.images
       const response = params.inputImages?.length

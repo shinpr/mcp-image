@@ -5,7 +5,11 @@ import { Err, Ok } from '../types/result.js'
 import type { Config } from '../utils/config.js'
 import { GeminiAPIError, NetworkError } from '../utils/errors.js'
 import { isNetworkError } from './errorClassification.js'
-import { buildGeminiContents, validateGeminiRequestSize } from './geminiRequest.js'
+import {
+  buildGeminiContents,
+  GEMINI_API_VERSION,
+  validateGeminiRequestSize,
+} from './geminiRequest.js'
 import { type GenerationConfig, MAX_TEXT_PROMPT_LENGTH, type TextClient } from './textClient.js'
 
 export type GeminiTextClient = TextClient
@@ -16,7 +20,7 @@ const DEFAULT_GENERATION_CONFIG = {
 } as const
 
 /**
- * Response contract of `@google/genai` v2 `models.generateContent`: the text is
+ * Response contract of `@google/genai` `models.generateContent`: the text is
  * exposed directly and may be absent when generation produced no content.
  */
 interface GeminiTextResponse {
@@ -37,6 +41,7 @@ class GeminiTextClientImpl implements GeminiTextClient {
   constructor(config: Config) {
     this.genai = new GoogleGenAI({
       apiKey: config.geminiApiKey,
+      apiVersion: GEMINI_API_VERSION,
     })
   }
 

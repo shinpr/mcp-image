@@ -1,19 +1,18 @@
-import type {
-  GenerateContentConfig,
-  GenerateContentParameters,
-  ImageConfig,
-  SearchTypes,
-} from '@google/genai'
-import { GoogleGenAI, ThinkingLevel } from '@google/genai'
+import type { GenerateContentConfig, GenerateContentParameters, ImageConfig } from '@google/genai'
+import { Background, GoogleGenAI, ThinkingLevel } from '@google/genai'
 import type { ImageQuality } from '../types/mcp.js'
-import { GEMINI_MODELS } from '../types/mcp.js'
+import { GEMINI_IMAGE_MODEL } from '../types/mcp.js'
 import type { Result } from '../types/result.js'
 import { Err, Ok } from '../types/result.js'
 import type { Config } from '../utils/config.js'
 import { GeminiAPIError, type ImageAPIError, NetworkError } from '../utils/errors.js'
 import { extractStatusCode, isNetworkError } from './errorClassification.js'
 import { interpretGeminiImageResponse } from './geminiImageResponse.js'
-import { buildGeminiContents, validateGeminiRequestSize } from './geminiRequest.js'
+import {
+  buildGeminiContents,
+  GEMINI_API_VERSION,
+  validateGeminiRequestSize,
+} from './geminiRequest.js'
 import type {
   GeneratedImageResult,
   ImageApiParams,
@@ -32,14 +31,10 @@ interface GeminiClientInstance {
   }
 }
 
-const THINKING_LEVEL_BY_QUALITY: Partial<Record<ImageQuality, ThinkingLevel>> = {
-  fast: ThinkingLevel.MEDIUM,
-  balanced: ThinkingLevel.HIGH,
-}
-
-// The Pro model rejects image search with INVALID_ARGUMENT, so it only receives web search.
-function googleSearchTypesFor(modelName: string): SearchTypes {
-  return modelName === GEMINI_MODELS.PRO ? { webSearch: {} } : { webSearch: {}, imageSearch: {} }
+const THINKING_LEVEL_BY_QUALITY: Record<ImageQuality, ThinkingLevel> = {
+  fast: ThinkingLevel.MINIMAL,
+  balanced: ThinkingLevel.MEDIUM,
+  quality: ThinkingLevel.HIGH,
 }
 
 class GeminiClientImpl implements ImageClient {
@@ -60,7 +55,6 @@ class GeminiClientImpl implements ImageClient {
 
       const effectiveQuality = params.quality ?? this.defaultQuality
 
-      const modelName = effectiveQuality === 'quality' ? GEMINI_MODELS.PRO : GEMINI_MODELS.FLASH
       const thinkingLevel = THINKING_LEVEL_BY_QUALITY[effectiveQuality]
 
       const imageConfig: ImageConfig = {}
@@ -70,16 +64,19 @@ class GeminiClientImpl implements ImageClient {
       if (params.imageSize) {
         imageConfig.imageSize = params.imageSize
       }
+      if (params.transparentBackground) {
+        imageConfig.background = Background.TRANSPARENT
+      }
 
       const config: GenerateContentConfig = {
         ...(params.signal && { abortSignal: params.signal }),
         ...(Object.keys(imageConfig).length > 0 && { imageConfig }),
         responseModalities: ['IMAGE'],
-        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
+        thinkingConfig: { thinkingLevel },
         // Google Search grounding must live under config.tools; a top-level `tools`
         // field is not part of the generateContent contract.
         ...(params.useGoogleSearch && {
-          tools: [{ googleSearch: { searchTypes: googleSearchTypesFor(modelName) } }],
+          tools: [{ googleSearch: { searchTypes: { webSearch: {}, imageSearch: {} } } }],
         }),
       }
 
@@ -88,7 +85,7 @@ class GeminiClientImpl implements ImageClient {
         return sizeResult
       }
       const rawResponse = await this.genai.models.generateContent({
-        model: modelName,
+        model: GEMINI_IMAGE_MODEL,
         contents: requestContent,
         config,
       })
@@ -100,7 +97,7 @@ class GeminiClientImpl implements ImageClient {
       const { imageData, mimeType, modelVersion, responseId } = interpreted.data
 
       const metadata: ImageGenerationMetadata = {
-        model: modelName,
+        model: GEMINI_IMAGE_MODEL,
         prompt: params.prompt,
         mimeType,
         timestamp: new Date(),
@@ -195,6 +192,7 @@ export function createGeminiClient(config: Config): Result<ImageClient, GeminiAP
   try {
     const genai: GeminiClientInstance = new GoogleGenAI({
       apiKey: config.geminiApiKey,
+      apiVersion: GEMINI_API_VERSION,
     })
     return Ok(new GeminiClientImpl(genai, config.imageQuality))
   } catch (error) {

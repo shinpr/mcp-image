@@ -340,6 +340,26 @@ describe('openaiImageClient', () => {
       }
     })
 
+    it('should reject a transparent background with JPEG output before calling OpenAI', async () => {
+      const clientResult = createOpenAIImageClient(testConfig)
+      if (!clientResult.success) {
+        throw clientResult.error
+      }
+
+      const result = await clientResult.data.generateImage({
+        prompt: 'an apple icon',
+        transparentBackground: true,
+        preferredOutputFormat: 'jpeg',
+      })
+
+      expect(result.success).toBe(false)
+      expect(mockGenerate).not.toHaveBeenCalled()
+      if (!result.success) {
+        expect(result.error).toBeInstanceOf(ImageAPIError)
+        expect(result.error.message).toContain('Transparent background')
+      }
+    })
+
     it('should request and validate JPEG output for generation', async () => {
       mockGenerate.mockResolvedValue({
         data: [{ b64_json: JPEG_BYTES.toString('base64') }],

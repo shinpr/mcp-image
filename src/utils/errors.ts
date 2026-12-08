@@ -1,4 +1,4 @@
-import { GEMINI_MODELS } from '../types/mcp.js'
+import { GEMINI_IMAGE_MODEL } from '../types/mcp.js'
 import { SUPPORTED_EXTENSIONS } from './mimeUtils.js'
 
 /**
@@ -129,7 +129,7 @@ export class GeminiAPIError extends BaseError {
       return 'Wait before retrying or upgrade API quota limits'
     }
     if (message.includes('model') || message.includes('access') || message.includes('permission')) {
-      return `Ensure you have access to the Gemini image generation models (${GEMINI_MODELS.FLASH} or ${GEMINI_MODELS.PRO})`
+      return `Ensure you have access to the Gemini image generation model (${GEMINI_IMAGE_MODEL})`
     }
     if (message.includes('timeout') || message.includes('503') || message.includes('502')) {
       return 'The service is temporarily unavailable. Please retry after a few moments'

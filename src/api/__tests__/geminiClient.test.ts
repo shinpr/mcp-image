@@ -66,7 +66,9 @@ describe('geminiClient', () => {
       const result = createGeminiClient(testConfig)
 
       expect(result.success).toBe(true)
-      expect(mockGoogleGenAI).toHaveBeenCalledWith({ apiKey: testConfig.geminiApiKey })
+      expect(mockGoogleGenAI).toHaveBeenCalledWith(
+        expect.objectContaining({ apiKey: testConfig.geminiApiKey })
+      )
     })
 
     it('should return error when API key is invalid', () => {
@@ -488,138 +490,54 @@ describe('geminiClient', () => {
       },
     }
 
-    it('should use gemini-nano-banana-2.1 with medium thinking for fast preset (default)', async () => {
-      mockGeminiClientInstance.models.generateContent = vi
-        .fn()
-        .mockResolvedValue(mockSuccessResponse)
+    it.each([
+      { imageQuality: 'fast', thinkingLevel: 'MINIMAL' },
+      { imageQuality: 'balanced', thinkingLevel: 'MEDIUM' },
+      { imageQuality: 'quality', thinkingLevel: 'HIGH' },
+    ] as const)(
+      'sends $thinkingLevel thinking to Nano Banana 3 for the $imageQuality preset',
+      async ({ imageQuality, thinkingLevel }) => {
+        mockGeminiClientInstance.models.generateContent = vi
+          .fn()
+          .mockResolvedValue(mockSuccessResponse)
+        const clientResult = createGeminiClient({ ...testConfig, imageQuality })
+        if (!clientResult.success) {
+          throw clientResult.error
+        }
 
-      const clientResult = createGeminiClient(testConfig) // testConfig has imageQuality: 'fast'
-      expect(clientResult.success).toBe(true)
-      if (!clientResult.success) {
-        return
+        const result = await clientResult.data.generateImage({ prompt: 'test preset' })
+
+        expect(result.success).toBe(true)
+        if (result.success) {
+          expect(result.data.metadata.model).toBe('gemini-nano-banana-3')
+        }
+        expect(mockGeminiClientInstance.models.generateContent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: 'gemini-nano-banana-3',
+            config: expect.objectContaining({ thinkingConfig: { thinkingLevel } }),
+          })
+        )
       }
-      const client = clientResult.data
-
-      const result = await client.generateImage({ prompt: 'test fast preset' })
-
-      expect(result.success).toBe(true)
-      if (result.success) {
-        expect(result.data.metadata.model).toBe('gemini-nano-banana-2.1')
-      }
-      expect(mockGeminiClientInstance.models.generateContent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: 'gemini-nano-banana-2.1',
-          config: expect.objectContaining({
-            thinkingConfig: { thinkingLevel: 'MEDIUM' },
-          }),
-        })
-      )
-    })
-
-    it('should use gemini-nano-banana-2.1 with thinkingConfig for balanced preset', async () => {
-      mockGeminiClientInstance.models.generateContent = vi
-        .fn()
-        .mockResolvedValue(mockSuccessResponse)
-
-      const balancedConfig: Config = { ...testConfig, imageQuality: 'balanced' }
-      const clientResult = createGeminiClient(balancedConfig)
-      expect(clientResult.success).toBe(true)
-      if (!clientResult.success) {
-        return
-      }
-      const client = clientResult.data
-
-      const result = await client.generateImage({ prompt: 'test balanced preset' })
-
-      expect(result.success).toBe(true)
-      if (result.success) {
-        expect(result.data.metadata.model).toBe('gemini-nano-banana-2.1')
-      }
-      expect(mockGeminiClientInstance.models.generateContent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: 'gemini-nano-banana-2.1',
-          config: expect.objectContaining({
-            thinkingConfig: { thinkingLevel: 'HIGH' },
-          }),
-        })
-      )
-    })
-
-    it('should use gemini-3-pro-image for quality preset', async () => {
-      mockGeminiClientInstance.models.generateContent = vi
-        .fn()
-        .mockResolvedValue(mockSuccessResponse)
-
-      const qualityConfig: Config = { ...testConfig, imageQuality: 'quality' }
-      const clientResult = createGeminiClient(qualityConfig)
-      expect(clientResult.success).toBe(true)
-      if (!clientResult.success) {
-        return
-      }
-      const client = clientResult.data
-
-      const result = await client.generateImage({ prompt: 'test quality preset' })
-
-      expect(result.success).toBe(true)
-      if (result.success) {
-        expect(result.data.metadata.model).toBe('gemini-3-pro-image')
-      }
-      expect(mockGeminiClientInstance.models.generateContent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: 'gemini-3-pro-image',
-          config: expect.not.objectContaining({
-            thinkingConfig: expect.anything(),
-          }),
-        })
-      )
-    })
-
-    it('sends only web search grounding to the quality preset model', async () => {
-      mockGeminiClientInstance.models.generateContent = vi
-        .fn()
-        .mockResolvedValue(mockSuccessResponse)
-
-      const qualityConfig: Config = { ...testConfig, imageQuality: 'quality' }
-      const clientResult = createGeminiClient(qualityConfig)
-      if (!clientResult.success) {
-        throw clientResult.error
-      }
-
-      const result = await clientResult.data.generateImage({
-        prompt: 'Generate this week Tokyo weather infographic',
-        useGoogleSearch: true,
-      })
-
-      expect(result.success).toBe(true)
-      const callArgs = vi.mocked(mockGeminiClientInstance.models.generateContent).mock.calls[0][0]
-      expect(callArgs.model).toBe('gemini-3-pro-image')
-      expect(callArgs.config.tools).toEqual([{ googleSearch: { searchTypes: { webSearch: {} } } }])
-    })
+    )
 
     it('should allow per-request quality override', async () => {
       mockGeminiClientInstance.models.generateContent = vi
         .fn()
         .mockResolvedValue(mockSuccessResponse)
-
       const clientResult = createGeminiClient(testConfig)
-      expect(clientResult.success).toBe(true)
       if (!clientResult.success) {
-        return
+        throw clientResult.error
       }
-      const client = clientResult.data
 
-      const result = await client.generateImage({
+      const result = await clientResult.data.generateImage({
         prompt: 'test per-request override',
         quality: 'quality',
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
-        expect(result.data.metadata.model).toBe('gemini-3-pro-image')
-      }
       expect(mockGeminiClientInstance.models.generateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: 'gemini-3-pro-image',
+          config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'HIGH' } }),
         })
       )
     })

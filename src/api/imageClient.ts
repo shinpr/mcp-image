@@ -22,6 +22,7 @@ export interface ImageApiParams {
   aspectRatio?: AspectRatio
   imageSize?: ImageSize
   useGoogleSearch?: boolean
+  transparentBackground?: boolean
   preferredOutputFormat?: ImageOutputFormat
   quality?: ImageQuality
 }

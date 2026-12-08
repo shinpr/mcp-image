@@ -288,6 +288,10 @@ describe('seedreamImageClient', () => {
       params: { useGoogleSearch: true },
     },
     {
+      name: 'transparent background',
+      params: { transparentBackground: true },
+    },
+    {
       name: 'fast Pro 4K',
       params: { quality: 'fast', imageSize: '4K' },
     },

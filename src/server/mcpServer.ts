@@ -92,6 +92,9 @@ function buildImageOptions(
     ...(params.aspectRatio && { aspectRatio: params.aspectRatio }),
     ...(params.imageSize && { imageSize: params.imageSize }),
     ...(params.useGoogleSearch !== undefined && { useGoogleSearch: params.useGoogleSearch }),
+    ...(params.transparentBackground !== undefined && {
+      transparentBackground: params.transparentBackground,
+    }),
     ...(preferredOutputFormat && { preferredOutputFormat }),
     ...(params.quality !== undefined && { quality: params.quality }),
   } satisfies ImageOptions
@@ -200,6 +203,11 @@ export class MCPServerImpl {
                 type: 'boolean' as const,
                 description:
                   'Enable when using Gemini and the image requires current or time-sensitive web information. With OpenAI or Seedream, omit this option or set it to false.',
+              },
+              transparentBackground: {
+                type: 'boolean' as const,
+                description:
+                  'Enable when the image needs a transparent background; the output is PNG. Not supported by Seedream. With OpenAI, do not combine with a .jpg or .jpeg fileName.',
               },
               aspectRatio: {
                 type: 'string' as const,

@@ -43,10 +43,7 @@ export const IMAGE_PROVIDER_VALUES = ['gemini', 'openai', 'seedream'] as const
 
 export type ImageProvider = (typeof IMAGE_PROVIDER_VALUES)[number]
 
-export const GEMINI_MODELS = {
-  FLASH: 'gemini-nano-banana-2.1',
-  PRO: 'gemini-3-pro-image',
-} as const
+export const GEMINI_IMAGE_MODEL = 'gemini-nano-banana-3'
 
 export interface GenerateImageParams {
   prompt: string
@@ -56,6 +53,7 @@ export interface GenerateImageParams {
   maintainCharacterConsistency?: boolean
   useWorldKnowledge?: boolean
   useGoogleSearch?: boolean
+  transparentBackground?: boolean
   aspectRatio?: AspectRatio
   imageSize?: ImageSize
   purpose?: string
