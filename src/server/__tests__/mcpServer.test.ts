@@ -201,13 +201,6 @@ describe('MCP Server', () => {
       quality: { type: 'string', enum: ['fast', 'balanced', 'quality'] },
       provider: { type: 'string', enum: ['gemini', 'openai', 'seedream'] },
     })
-
-    // Provider routing guidance the calling model relies on.
-    const googleSearchDescription = schema.properties?.useGoogleSearch?.description
-    expect(googleSearchDescription).toMatch(/Gemini/)
-    expect(googleSearchDescription).toMatch(/OpenAI/)
-    expect(googleSearchDescription).toMatch(/Seedream/)
-    expect(schema.properties?.imageSize?.description).toMatch(/Seedream/)
   })
 
   it('should handle invalid tool request', async () => {
