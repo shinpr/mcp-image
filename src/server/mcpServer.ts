@@ -317,6 +317,9 @@ export class MCPServerImpl {
       features: buildFeatureFlags(params),
       ...(context.inputImages.length > 0 && { inputImages: context.inputImages }),
       ...(params.purpose !== undefined && { purpose: params.purpose }),
+      ...(params.transparentBackground !== undefined && {
+        transparentBackground: params.transparentBackground,
+      }),
       ...(params.category !== undefined && { category: params.category }),
       ...(context.signal !== undefined && { signal: context.signal }),
     })
