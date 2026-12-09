@@ -32,6 +32,10 @@ type OpenAIImageEditRequest = Omit<ImageEditParamsNonStreaming, 'size' | 'qualit
   size: OpenAIImageSize
   quality: OpenAIImageQuality
 }
+type OpenAIImageRequest = Pick<
+  OpenAIImageGenerateRequest,
+  'model' | 'prompt' | 'n' | 'output_format' | 'quality' | 'size' | 'background'
+>
 
 interface OpenAIImagesApi {
   generate(
@@ -161,7 +165,7 @@ class OpenAIImageClientImpl implements ImageClient {
       const size = mapSize(params)
       const outputFormat: ImageOutputFormat = params.preferredOutputFormat ?? 'png'
 
-      const request: OpenAIImageGenerateRequest = {
+      const request: OpenAIImageRequest = {
         model: modelName,
         prompt: params.prompt,
         n: 1,
@@ -222,7 +226,7 @@ class OpenAIImageClientImpl implements ImageClient {
 
   private async editImage(
     params: ImageApiParams,
-    request: OpenAIImageGenerateRequest
+    request: OpenAIImageRequest
   ): Promise<ImagesResponse> {
     const inputFiles: Awaited<ReturnType<typeof toFile>>[] = []
     for (const [index, image] of (params.inputImages ?? []).entries()) {
