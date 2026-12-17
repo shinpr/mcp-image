@@ -10,4 +10,5 @@ export const MAX_INPUT_IMAGES = {
   gemini: 14,
   openai: 16,
   seedream: 10,
+  imagineart: 3,
 } as const satisfies Record<ImageProvider, number>

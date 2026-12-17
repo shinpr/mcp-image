@@ -1,6 +1,11 @@
 import { createGeminiClient } from '../api/geminiClient.js'
 import { createGeminiTextClient } from '../api/geminiTextClient.js'
 import type { ImageApiParams, ImageClient } from '../api/imageClient.js'
+import {
+  createImagineArtImageClient,
+  validateImagineArtCapabilities,
+} from '../api/imagineartImageClient.js'
+import { createImagineArtTextClient } from '../api/imagineartTextClient.js'
 import { validateInputImages } from '../api/inputImages.js'
 import { createOpenAIImageClient, validateOpenAIOptions } from '../api/openaiImageClient.js'
 import { createOpenAITextClient } from '../api/openaiTextClient.js'
@@ -47,6 +52,14 @@ const IMAGE_PROVIDERS = {
     createImageClient: (config): ImageClient => unwrap(createOpenAIImageClient(config)),
     validateImageOptions: (options): void => {
       unwrap(validateOpenAIOptions(options))
+    },
+  },
+  imagineart: {
+    promptGeneration: { maxTokens: 1000 },
+    createTextClient: (config): TextClient => unwrap(createImagineArtTextClient(config)),
+    createImageClient: (config): ImageClient => unwrap(createImagineArtImageClient(config)),
+    validateImageOptions: (options): void => {
+      unwrap(validateImagineArtCapabilities(options))
     },
   },
   seedream: {

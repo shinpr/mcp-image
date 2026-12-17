@@ -199,7 +199,7 @@ describe('MCP Server', () => {
       },
       imageSize: { type: 'string', enum: ['1K', '2K', '4K'] },
       quality: { type: 'string', enum: ['fast', 'balanced', 'quality'] },
-      provider: { type: 'string', enum: ['gemini', 'openai', 'seedream'] },
+      provider: { type: 'string', enum: ['gemini', 'openai', 'seedream', 'imagineart'] },
     })
   })
 

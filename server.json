@@ -21,7 +21,7 @@
       "environmentVariables": [
         {
           "name": "IMAGE_PROVIDER",
-          "description": "Image provider to use: 'gemini' (default), 'openai', or 'seedream'",
+          "description": "Image provider to use: 'gemini' (default), 'openai', 'seedream', or 'imagineart'",
           "isRequired": false,
           "format": "string",
           "isSecret": false
@@ -43,6 +43,13 @@
         {
           "name": "ARK_API_KEY",
           "description": "BytePlus ModelArk AP region API key required when IMAGE_PROVIDER=seedream",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "IMAGINE_API_KEY",
+          "description": "ImagineArt API key required when IMAGE_PROVIDER=imagineart (get from https://platform.imagine.art)",
           "isRequired": false,
           "format": "string",
           "isSecret": true
@@ -103,7 +110,9 @@
     "google-ai",
     "ai-tools",
     "agent-skills",
-    "skills"
+    "skills",
+    "imagineart",
+    "imagineart-2.0"
   ],
   "homepage": "https://github.com/shinpr/mcp-image",
   "documentation": "https://github.com/shinpr/mcp-image#readme"

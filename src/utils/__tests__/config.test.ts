@@ -11,6 +11,7 @@ describe('config', () => {
     delete process.env.GEMINI_API_KEY
     delete process.env.OPENAI_API_KEY
     delete process.env.ARK_API_KEY
+    delete process.env.IMAGINE_API_KEY
     delete process.env.IMAGE_OUTPUT_DIR
     delete process.env.IMAGE_QUALITY
     delete process.env.SKIP_PROMPT_ENHANCEMENT
@@ -27,6 +28,7 @@ describe('config', () => {
         geminiApiKey: '',
         openaiApiKey: '',
         arkApiKey: '',
+      imagineApiKey: '',
         imageOutputDir: './output',
         skipPromptEnhancement: false,
         imageQuality: 'fast' as const,
@@ -46,6 +48,7 @@ describe('config', () => {
         geminiApiKey: 'valid-api-key-12345',
         openaiApiKey: '',
         arkApiKey: '',
+      imagineApiKey: '',
         imageOutputDir: './output',
         skipPromptEnhancement: false,
         imageQuality: 'invalid',
@@ -68,6 +71,7 @@ describe('config', () => {
         geminiApiKey: '',
         openaiApiKey: '',
         arkApiKey: '',
+      imagineApiKey: '',
         imageOutputDir: '   ',
         skipPromptEnhancement: false,
         imageQuality: 'fast',
@@ -87,6 +91,7 @@ describe('config', () => {
       geminiApiKey: '',
       openaiApiKey: '',
       arkApiKey: '',
+      imagineApiKey: '',
       imageOutputDir: './output',
       skipPromptEnhancement: false,
       imageQuality: 'fast' as const,
@@ -96,6 +101,7 @@ describe('config', () => {
       ['gemini' as const, { geminiApiKey: 'x' }],
       ['openai' as const, { openaiApiKey: 'x' }],
       ['seedream' as const, { arkApiKey: 'x' }],
+      ['imagineart' as const, { imagineApiKey: 'x' }],
     ])('should accept %s credentials without inferring a key format', (provider, credentials) => {
       const config = { ...configWithoutCredentials, ...credentials }
 
@@ -111,6 +117,8 @@ describe('config', () => {
       ['openai' as const, { openaiApiKey: ' \t\n ' }, 'OPENAI_API_KEY'],
       ['seedream' as const, { arkApiKey: '' }, 'ARK_API_KEY'],
       ['seedream' as const, { arkApiKey: ' \t\n ' }, 'ARK_API_KEY'],
+      ['imagineart' as const, { imagineApiKey: '' }, 'IMAGINE_API_KEY'],
+      ['imagineart' as const, { imagineApiKey: ' \t\n ' }, 'IMAGINE_API_KEY'],
     ])(
       'should guide the caller when %s credentials are missing',
       (provider, credentials, environmentVariable) => {
@@ -143,6 +151,7 @@ describe('config', () => {
           geminiApiKey: '',
           openaiApiKey: '',
           arkApiKey: '',
+      imagineApiKey: '',
           imageOutputDir: './output',
           imageQuality: 'fast',
         })
@@ -191,7 +200,7 @@ describe('config', () => {
       if (!result.success) {
         expect(result.error).toBeInstanceOf(ConfigError)
         expect(result.error.message).toBe(
-          'Invalid IMAGE_PROVIDER value: "midjourney". Valid options: gemini, openai, seedream'
+          'Invalid IMAGE_PROVIDER value: "midjourney". Valid options: gemini, openai, seedream, imagineart'
         )
       }
     })
@@ -217,6 +226,7 @@ describe('config', () => {
       ['GEMINI_API_KEY', 'geminiApiKey' as const],
       ['OPENAI_API_KEY', 'openaiApiKey' as const],
       ['ARK_API_KEY', 'arkApiKey' as const],
+      ['IMAGINE_API_KEY', 'imagineApiKey' as const],
     ])('should preserve %s exactly as configured', (environmentVariable, configKey) => {
       const credential = ' \ttest-api-key\n '
       process.env[environmentVariable] = credential
