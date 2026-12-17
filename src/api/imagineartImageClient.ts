@@ -306,8 +306,9 @@ class ImagineArtImageClientImpl implements ImageClient {
         true
       )
       if (!result.success) {
-        const upstreamStatus = result.error.context?.['upstreamStatus']
-        if (result.error instanceof NetworkError && upstreamStatus === 429) {
+        // 429 and 5xx while polling are transient; the generation is still
+        // running upstream, so keep waiting instead of failing it here.
+        if (result.error instanceof NetworkError) {
           continue
         }
         return result

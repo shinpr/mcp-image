@@ -147,6 +147,28 @@ describe('imagineartImageClient', () => {
     expect(fetchMock.mock.calls[1]?.[1]?.headers).not.toHaveProperty('Authorization')
   })
 
+  it('keeps polling through a transient status error', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse({ status: 'success', data: { id: 'gen-4', status: 'pending' } }, 202)
+      )
+      .mockResolvedValueOnce(jsonResponse({ status: 'error' }, 500))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          status: 'success',
+          data: {
+            id: 'gen-4',
+            status: 'completed',
+            images: [{ url: 'https://cdn.example/img.png' }],
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(PNG_BYTES, { status: 200 }))
+
+    const result = await createClient().generateImage({ prompt: 'a red car' })
+    expect(result.success).toBe(true)
+  })
+
   it('reports a failed generation', async () => {
     fetchMock
       .mockResolvedValueOnce(
