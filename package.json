@@ -1,7 +1,7 @@
 {
   "name": "mcp-image",
   "mcpName": "io.github.shinpr/mcp-image",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "packageManager": "pnpm@11.24.0",
   "description": "MCP server for AI image generation",
   "type": "module",
@@ -60,15 +60,15 @@
     "check:all": "pnpm run check && pnpm run check:unused && pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "@google/genai": "^3.8.0",
+    "@google/genai": "^3.11.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "openai": "^7.67.0"
+    "openai": "^7.77.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@types/node": "^22.20.8",
     "husky": "^9.1.7",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "lint-staged": "^17.7.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

@@ -93,22 +93,24 @@ describe('GeminiTextClient', () => {
     it('passes generation configuration to the Gemini SDK', async () => {
       const result = await client.generateText('test prompt', {
         maxTokens: 384,
+        systemInstruction: 'Write an image prompt.',
       })
 
       expect(result.success).toBe(true)
       expect(mockGenerateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: 'gemini-3.8-flash',
+          model: 'gemini-helium',
           contents: 'test prompt',
           config: expect.objectContaining({
             maxOutputTokens: 384,
-            thinkingConfig: { thinkingLevel: 'LOW' },
+            systemInstruction: expect.stringContaining('Write an image prompt.'),
+            thinkingConfig: { thinkingLevel: 'MINIMAL' },
           }),
         })
       )
     })
 
-    it('does not send sampling parameters that Gemini 3 models reject', async () => {
+    it('does not send sampling parameters to Gemini Helium', async () => {
       const result = await client.generateText('test prompt', {
         temperature: 0.1,
         topP: 0.8,
