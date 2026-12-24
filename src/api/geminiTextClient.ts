@@ -10,8 +10,7 @@ import { type GenerationConfig, MAX_TEXT_PROMPT_LENGTH, type TextClient } from '
 
 export type GeminiTextClient = TextClient
 
-const CONCISION_INSTRUCTION =
-  'Be concise. Aim for 90–120 words, keeping every requested detail even if more words are needed.'
+const CONCISION_INSTRUCTION = 'Use the fewest words that clearly convey the requested image.'
 
 const DEFAULT_GENERATION_CONFIG = {
   maxTokens: 8192,

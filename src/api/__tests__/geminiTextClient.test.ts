@@ -103,9 +103,7 @@ describe('GeminiTextClient', () => {
           contents: 'test prompt',
           config: expect.objectContaining({
             maxOutputTokens: 384,
-            systemInstruction: expect.stringMatching(
-              /^Write an image prompt\.\n.*90–120 words.*keeping every requested detail/
-            ),
+            systemInstruction: expect.stringContaining('Write an image prompt.'),
             thinkingConfig: { thinkingLevel: 'MINIMAL' },
           }),
         })
