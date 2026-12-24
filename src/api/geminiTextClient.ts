@@ -5,14 +5,13 @@ import { Err, Ok } from '../types/result.js'
 import type { Config } from '../utils/config.js'
 import { GeminiAPIError, NetworkError } from '../utils/errors.js'
 import { isNetworkError } from './errorClassification.js'
-import {
-  buildGeminiContents,
-  GEMINI_API_VERSION,
-  validateGeminiRequestSize,
-} from './geminiRequest.js'
+import { buildGeminiContents, validateGeminiRequestSize } from './geminiRequest.js'
 import { type GenerationConfig, MAX_TEXT_PROMPT_LENGTH, type TextClient } from './textClient.js'
 
 export type GeminiTextClient = TextClient
+
+const CONCISION_INSTRUCTION =
+  'Be concise. Aim for 90–120 words, keeping every requested detail even if more words are needed.'
 
 const DEFAULT_GENERATION_CONFIG = {
   maxTokens: 8192,
@@ -35,13 +34,13 @@ interface GeminiAIInstance {
 }
 
 class GeminiTextClientImpl implements GeminiTextClient {
-  private readonly modelName = 'gemini-3.8-flash'
+  private readonly modelName = 'gemini-helium'
   private readonly genai: GeminiAIInstance
 
   constructor(config: Config) {
     this.genai = new GoogleGenAI({
       apiKey: config.geminiApiKey,
-      apiVersion: GEMINI_API_VERSION,
+      apiVersion: 'v1',
     })
   }
 
@@ -64,10 +63,10 @@ class GeminiTextClientImpl implements GeminiTextClient {
       : prompt
     const requestConfig: GenerateContentConfig = {
       ...(mergedConfig.systemInstruction !== undefined && {
-        systemInstruction: mergedConfig.systemInstruction,
+        systemInstruction: `${mergedConfig.systemInstruction}\n${CONCISION_INSTRUCTION}`,
       }),
       maxOutputTokens: mergedConfig.maxTokens || 8192,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
     }
     const sizeResult = validateGeminiRequestSize(
       typeof contents === 'string' ? buildGeminiContents(contents) : contents,

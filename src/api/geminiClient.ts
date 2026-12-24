@@ -10,7 +10,7 @@ import { extractStatusCode, isNetworkError } from './errorClassification.js'
 import { interpretGeminiImageResponse } from './geminiImageResponse.js'
 import {
   buildGeminiContents,
-  GEMINI_API_VERSION,
+  GEMINI_IMAGE_API_VERSION,
   validateGeminiRequestSize,
 } from './geminiRequest.js'
 import type {
@@ -192,7 +192,7 @@ export function createGeminiClient(config: Config): Result<ImageClient, GeminiAP
   try {
     const genai: GeminiClientInstance = new GoogleGenAI({
       apiKey: config.geminiApiKey,
-      apiVersion: GEMINI_API_VERSION,
+      apiVersion: GEMINI_IMAGE_API_VERSION,
     })
     return Ok(new GeminiClientImpl(genai, config.imageQuality))
   } catch (error) {
