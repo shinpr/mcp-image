@@ -237,7 +237,7 @@ Install it with:
 npx mcp-image skills install --path <skills-directory>
 ```
 
-For example, use `~/.codex/skills`, `~/.cursor/skills`, or `~/.claude/skills` as the destination.
+For example, use `~/.codex/skills`, `~/.cursor/skills`, `~/.claude/skills`, or `~/.gemini/config/skills` as the destination.
 
 ## License
 
